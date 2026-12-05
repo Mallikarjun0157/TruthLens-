@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit History | TruthLens AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>TruthLens AI</span>
+      </a>
+      <a href="dashboard.html" class="btn btn-secondary btn-sm">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container dashboard-layout">
+    <div class="dashboard-header">
+      <div>
+        <h1 style="font-size: 2rem;">Audit Archive & History</h1>
+        <p style="color: var(--text-secondary);">Filter and explore all past forensic investigations.</p>
+      </div>
+      <div>
+        <a href="upload.html" class="btn btn-primary btn-sm">+ New Audit</a>
+      </div>
+    </div>
+
+    <div class="audit-table-wrapper">
+      <div class="table-header">
+        <input type="text" id="search-history" class="form-control" placeholder="Search claims or URLs..." style="max-width: 320px;">
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Investigation</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Verdict</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                Loading audit history...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/history.js"></script>
+</body>
+</html>
