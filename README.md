@@ -1,3 +1,4 @@
+ HEAD
 # TruthLens AI
 
 **AI-Powered Fact-Verification & Deepfake Audit Engine**  
@@ -74,3 +75,7 @@ pip install -r requirements.txt
 python app.py
 ```
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+
+# TruthLens-
+AI-powered fact verification and deepfake detection
+ 6834fd01b2e50f1b2d626ab3944826208c4184c1
