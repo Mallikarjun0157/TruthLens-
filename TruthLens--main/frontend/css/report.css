@@ -1,0 +1,40 @@
+/* Report CSS */
+.report-container {
+  max-width: 900px;
+  margin: 40px auto 80px;
+}
+
+.report-header {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 28px;
+}
+
+.verdict-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-radius: var(--radius-md);
+  margin-top: 20px;
+  background: rgba(31, 41, 55, 0.6);
+  border: 1px solid var(--border-color);
+}
+
+.evidence-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.evidence-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 10px;
+}

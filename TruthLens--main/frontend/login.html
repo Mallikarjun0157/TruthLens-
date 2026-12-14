@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | TruthLens AI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>TruthLens AI</span>
+      </a>
+      <a href="register.html" class="btn btn-outline btn-sm">Create Account</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 440px; margin: 80px auto;">
+    <div class="card">
+      <h2 style="font-size: 1.8rem; margin-bottom: 8px; text-align: center;">Welcome Back</h2>
+      <p style="color: var(--text-secondary); text-align: center; margin-bottom: 28px; font-size: 0.95rem;">Enter your credentials to access your audits</p>
+      
+      <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" required placeholder="investigator@agency.org">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-control" required placeholder="••••••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+      </form>
+
+      <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 24px;">
+        Don't have an account? <a href="register.html">Sign up</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

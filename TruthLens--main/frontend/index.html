@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthLens AI | Real-Time Fact-Verification & Deepfake Audit Engine</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338BDF8'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+</head>
+<body>
+
+  <!-- 1. Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <span>TruthLens AI</span>
+        <span class="brand-badge">PRO</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#formats">Supported Formats</a></li>
+          <li><a href="#transparency">Transparency</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions" id="nav-auth-actions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-pill">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background-color:#22C55E;"></span>
+        AI-Powered Verification & Digital Forensics
+      </div>
+      <h1>
+        Don't Just Believe It.<br>
+        <span class="gradient-text">Verify It.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Analyze claims, inspect digital media, detect potential manipulation, and discover the evidence behind what you see online.
+      </p>
+      <div class="hero-buttons">
+        <a href="upload.html" class="btn btn-primary btn-lg">Verify Content</a>
+        <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Problem Statement & Intro -->
+  <section class="section" style="background-color: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>The Digital Authenticity Crisis</h2>
+        <p>In an era of generative AI, deepfakes, and automated misinformation, distinguishing factual reality from manipulated content requires forensic rigor, not guesswork.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Rapid Misinformation</h3>
+          <p>Fabricated headlines and viral rumors propagate 6x faster than verified reporting across social networks and messaging groups.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎭</div>
+          <h3>Synthetic Media & Deepfakes</h3>
+          <p>AI-generated faces, cloned voices, and altered video clips are increasingly realistic, bypassing standard manual inspection.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔍</div>
+          <h3>Evidence Scarcity</h3>
+          <p>Typical AI chatbots guess answers from internal parameters. TruthLens AI anchors every verdict in cross-referenced primary sources.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. How It Works -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2>How TruthLens AI Works</h2>
+        <p>A deterministic, multi-stage pipeline designed for transparency and verifiable evidence.</p>
+      </div>
+
+      <div class="workflow-track">
+        <div class="workflow-step">
+          <div class="step-num">1</div>
+          <h4>User Submission</h4>
+          <p>Submit claim text, article URL, image, audio, or video.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <h4>Content Extraction</h4>
+          <p>Deconstruct text entities, media frames, and audio tracks.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <h4>AI Claim Analysis</h4>
+          <p>Gemini isolates core verifiable factual assertions.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">4</div>
+          <h4>Source Verification</h4>
+          <p>Query trusted repositories, journals, and fact-checkers.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">5</div>
+          <h4>Media Forensics</h4>
+          <p>Evaluate compression artifacts, lighting, and synthetic signals.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">6</div>
+          <h4>Audit Report</h4>
+          <p>Deliver explainable verdicts with complete source citations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Core Features -->
+  <section class="section" id="features" style="background-color: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>Engineered for Deep Digital Investigation</h2>
+        <p>Combining Google Gemini reasoning with specialized computer vision and forensic detectors.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">📄</div>
+          <h3>Text & Claim Extraction</h3>
+          <p>Isolate factual claims, entities, dates, and locations from text or social media copies for granular verification.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h3>URL & Webpage Scraping</h3>
+          <p>Safely ingest news articles and blog posts with SSRF protection and content sanitization.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🖼️</div>
+          <h3>Image Authenticity Audit</h3>
+          <p>Detect AI generation artifacts, lighting and shadow inconsistencies, and C2PA Content Credentials provenance.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎥</div>
+          <h3>Video Temporal Analysis</h3>
+          <p>Frame-by-frame analysis with FFmpeg to detect facial warps, lip-sync mismatches, and audio anomalies.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎙️</div>
+          <h3>Synthetic Audio Forensics</h3>
+          <p>Transcribe spoken claims and audit voice continuity to detect cloned voices and synthetic speech models.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>Exportable PDF Reports</h3>
+          <p>Download comprehensive, court-admissible audit reports with transparent confidence indicators and citations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Supported Content Formats -->
+  <section class="section" id="formats">
+    <div class="container">
+      <div class="section-header">
+        <h2>Supported Content Inputs</h2>
+        <p>Seamlessly audit multiple media formats in one unified forensic dashboard.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="text-align: center;">
+          <h3 style="color: var(--accent-primary);">Text Claims</h3>
+          <p>Viral posts, articles, WhatsApp forwards, transcripts</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <h3 style="color: var(--accent-primary);">Public URLs</h3>
+          <p>Online news portals, scientific journals, blogs</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <h3 style="color: var(--accent-primary);">Images</h3>
+          <p>JPG, PNG, WEBP, JPEG up to 50MB</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <h3 style="color: var(--accent-primary);">Audio & Video</h3>
+          <p>MP4, MP3, WAV recordings & video files</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Example Audit Report Preview -->
+  <section class="section" style="background-color: var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header">
+        <h2>Sample Forensic Audit</h2>
+        <p>Transparent verdicts grounded in traceable evidence.</p>
+      </div>
+
+      <div class="card" style="max-width: 800px; margin: 0 auto; border-left: 4px solid #ef4444;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Audit ID: #TL-849204</span>
+          <span class="badge badge-false">Verdict: FALSE</span>
+        </div>
+        <h3 style="margin-bottom: 12px;">"New clinical study confirms lemon juice permanently cures Type 2 Diabetes."</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Extensive cross-examination of PubMed, the World Health Organization, and the American Diabetes Association found no clinical trials supporting this assertion. Peer-reviewed research confirms dietary acids do not reverse beta-cell dysfunction.
+        </p>
+
+        <div style="background-color: #0b1020; padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 6px;">
+            Verified Contradictory Source:
+          </div>
+          <a href="#" style="font-size: 0.9rem; text-decoration: underline;">American Diabetes Association (ADA) Clinical Guidelines, 2024</a>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Excerpt: "No botanical extract or citrus juice is recognized as a curative intervention for diabetes mellitus."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Trust & Transparency -->
+  <section class="section" id="transparency">
+    <div class="container">
+      <div class="section-header">
+        <h2>Trust & AI Explainability Principles</h2>
+        <p>Why TruthLens AI does not output ungrounded conclusions.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>No Hallucinated Verdicts</h3>
+          <p>If independent source evidence is insufficient, our engine outputs <strong>UNVERIFIED</strong> rather than fabricating certainty.</p>
+        </div>
+        <div class="card">
+          <h3>Separation of Concerns</h3>
+          <p>We strictly decouple factual veracity from media authenticity: true claims can be spoken with synthetic voice clones, and false claims can appear on genuine video.</p>
+        </div>
+        <div class="card">
+          <h3>Privacy & Protection</h3>
+          <p>Uploaded investigative media is processed securely with strict retention policies and never used for public AI training.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Call to Action -->
+  <section class="section" style="text-align: center; background: radial-gradient(circle at center, rgba(56, 189, 248, 0.08) 0%, transparent 70%);">
+    <div class="container">
+      <h2 style="font-size: 2.5rem; margin-bottom: 16px;">Ready to Audit Digital Media?</h2>
+      <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 32px;">
+        Join students, journalists, and researchers verifying online media with confidence.
+      </p>
+      <a href="register.html" class="btn btn-primary btn-lg">Create Free Account</a>
+    </div>
+  </section>
+
+  <!-- 10. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="nav-brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+          <span>TruthLens AI</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          AI-Powered Fact-Verification & Media Authenticity Platform.
+        </p>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 TruthLens AI. Built in accordance with Master Project Specification v2.0.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

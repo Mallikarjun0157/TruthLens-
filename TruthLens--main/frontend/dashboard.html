@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | TruthLens AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <span>TruthLens AI</span>
+      </a>
+      <div class="nav-actions">
+        <span id="user-greeting" style="color: var(--text-secondary); font-size: 0.9rem;">Welcome</span>
+        <a href="upload.html" class="btn btn-primary btn-sm">+ New Verification</a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dashboard-layout">
+    <div class="dashboard-header">
+      <div>
+        <h1 style="font-size: 2rem;">Forensic Investigation Dashboard</h1>
+        <p style="color: var(--text-secondary);">Manage, review, and track all submitted content audits.</p>
+      </div>
+      <div>
+        <a href="history.html" class="btn btn-secondary">Audit Archive</a>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📑</div>
+        <div>
+          <div class="stat-number" id="stat-total">0</div>
+          <div class="stat-label">Total Audits</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="color: var(--status-success); background: rgba(34, 197, 94, 0.1);">✅</div>
+        <div>
+          <div class="stat-number" id="stat-completed">0</div>
+          <div class="stat-label">Completed Audits</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="color: var(--status-warning); background: rgba(245, 158, 11, 0.1);">⏳</div>
+        <div>
+          <div class="stat-number" id="stat-pending">0</div>
+          <div class="stat-label">Pending / Processing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick File Authenticity Analyzer Widget -->
+    <div class="card"
+      style="margin-bottom: 24px; border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(17,24,39,0.95) 0%, rgba(11,16,32,0.98) 100%);">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          <span>⚡ Instant File Authenticity Scanner</span>
+          <span
+            style="font-size: 0.7rem; background: rgba(56,189,248,0.2); color: #38bdf8; padding: 2px 8px; border-radius: 9999px; font-weight: 700;">LIVE</span>
+        </h3>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Instantly verify if a file is authentic or
+          AI-generated</span>
+      </div>
+
+      <div class="dropzone" id="dash-dropzone"
+        style="padding: 24px 16px; margin-bottom: 0; border: 2px dashed rgba(56,189,248,0.3); border-radius: 12px; cursor: pointer; text-align: center;">
+        <div style="font-size: 1.8rem; margin-bottom: 4px;">🔍</div>
+        <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 2px;">Drop any image or document here to
+          analyze instantly</div>
+        <div style="color: var(--text-muted); font-size: 0.8rem;">JPG, PNG, WEBP, PDF, DOCX, TXT — Instant Safety &amp;
+          Authenticity Verdict (VERIFIED vs UNVERIFIED)</div>
+        <input type="file" id="dash-file-input" style="display: none;"
+          accept="image/*,.pdf,.docx,.doc,.txt,.csv,.md,application/pdf,video/mp4,audio/*">
+      </div>
+
+      <div id="dash-scan-result" style="display: none; margin-top: 16px;"></div>
+    </div>
+
+    <!-- Recent Audits Table -->
+    <div class="audit-table-wrapper">
+      <div class="table-header">
+        <h3 style="font-size: 1.2rem;">Recent Investigations</h3>
+        <a href="upload.html" class="btn btn-outline btn-sm">New Audit</a>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title / Content</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Verdict</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="audits-table-body">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                No audits initiated yet. Click <strong>+ New Verification</strong> to audit your first claim or media
+                file.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

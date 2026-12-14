@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Report | TruthLens AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>TruthLens AI</span>
+      </a>
+      <div class="nav-actions">
+        <button id="download-pdf-btn" class="btn btn-secondary btn-sm">Export PDF</button>
+        <a href="dashboard.html" class="btn btn-outline btn-sm">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container report-container" id="report-view">
+    <div class="report-header">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <span style="font-size: 0.85rem; color: var(--text-muted);" id="report-id">Audit Reference: #TL-PENDING</span>
+        <span style="font-size: 0.85rem; color: var(--text-muted);" id="report-date">Date: Loading...</span>
+      </div>
+      <h1 style="font-size: 1.8rem; margin-bottom: 12px;" id="report-title">Forensic Audit Summary</h1>
+      <p style="color: var(--text-secondary);" id="report-submitted-content">Analyzing content...</p>
+
+      <div class="verdict-banner">
+        <div>
+          <div style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Overall Verdict</div>
+          <div id="verdict-label" style="font-size: 1.5rem; font-weight: 800; color: var(--accent-primary);">PENDING</div>
+        </div>
+        <div id="confidence-indicator" style="text-align: right; font-size: 0.9rem; color: var(--text-secondary);">
+          Evidence Status: Evaluated
+        </div>
+      </div>
+    </div>
+
+    <!-- Evidence Analysis -->
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 16px;">Evidence Synthesis & Reasoning</h3>
+      <p id="report-explanation" style="color: var(--text-secondary); line-height: 1.7;">
+        Loading verified evidence and forensic analysis...
+      </p>
+    </div>
+
+    <!-- Citations Section -->
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 16px;">Source References & Citations</h3>
+      <div id="evidence-list">
+        <p style="color: var(--text-muted);">No external citations linked yet.</p>
+      </div>
+    </div>
+
+    <!-- Media Forensics Section -->
+    <div class="card">
+      <h3 style="font-size: 1.25rem; margin-bottom: 16px;">Media Authenticity & Provenance</h3>
+      <div id="media-analysis-content">
+        <p style="color: var(--text-muted);">No uploaded media attached to this claim.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/report.js"></script>
+</body>
+</html>
