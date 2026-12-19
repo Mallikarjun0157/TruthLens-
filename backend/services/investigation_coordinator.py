@@ -95,6 +95,112 @@ def run_audit_investigation(audit: dict) -> dict:
             "media_url": media_url
         }
 
+    # ── Video Forensics Workflow ──
+    if input_type == "video":
+        media_res = VideoDetectionService.analyze_video(media_path)
+        prov_res = ProvenanceService.inspect_provenance(media_path)
+
+        verdict = media_res.get("verdict", "UNVERIFIED")
+        classification = media_res.get("classification", "Not analyzed")
+        explanation = media_res.get("explanation", "Video forensic inspection completed.")
+        confidence = media_res.get("confidence")
+        filename = media_res.get("filename") or os.path.basename(media_path or "video.mp4")
+
+        claims = [
+            {
+                "claim": f"Visual, temporal, and provenance authenticity of video '{filename}'.",
+                "verifiable": True,
+                "keywords": ["MP4", classification] + (media_res.get("suspected_ai_models") or [])
+            }
+        ]
+
+        evidence = [
+            {
+                "source_name": f"Video Forensics: {media_res['model']['name']}",
+                "source_url": "#video-forensics",
+                "published_at": "Forensic Inspection",
+                "retrieved_at": datetime.utcnow().isoformat(),
+                "excerpt": f"Classification: '{classification}'. {explanation}",
+                "relationship_to_claim": "supports" if verdict == "VERIFIED" else "contradicts",
+                "source_type": "media_forensics"
+            }
+        ]
+
+        if prov_res.get("is_ai_generated") or classification == "Potentially AI-generated":
+            evidence.append({
+                "source_name": "AI Video Model / Provenance Manifest",
+                "source_url": "https://c2pa.org",
+                "published_at": "Synthetic Media Manifest",
+                "retrieved_at": datetime.utcnow().isoformat(),
+                "excerpt": prov_res.get("notes") or "AI-generated video indicators detected.",
+                "relationship_to_claim": "contradicts",
+                "source_type": "content_credentials"
+            })
+        elif prov_res.get("c2pa_detected"):
+            evidence.append({
+                "source_name": "C2PA Content Credentials Manifest",
+                "source_url": "https://c2pa.org",
+                "published_at": "Content Credentials",
+                "retrieved_at": datetime.utcnow().isoformat(),
+                "excerpt": prov_res.get("notes") or "C2PA Content Credentials metadata attached.",
+                "relationship_to_claim": "supports",
+                "source_type": "content_credentials"
+            })
+
+        cont_prov = media_res.get("container_provenance") or {}
+        if cont_prov.get("camera_brand") or cont_prov.get("creation_time"):
+            evidence.append({
+                "source_name": "MP4 Container Provenance",
+                "source_url": "#video-metadata",
+                "published_at": cont_prov.get("creation_time") or "Container Record",
+                "retrieved_at": datetime.utcnow().isoformat(),
+                "excerpt": f"Source: {cont_prov.get('camera_brand') or 'Standard MP4'}, Brand: {cont_prov.get('major_brand') or 'mp4'}, Created: {cont_prov.get('creation_time') or 'Not recorded'}.",
+                "relationship_to_claim": "supports" if cont_prov.get("camera_brand") else "contextual",
+                "source_type": "container_metadata"
+            })
+
+        media_url = f"/uploads/{filename}" if media_path else None
+
+        return {
+            "title": f"Video Audit: {filename}",
+            "extracted_claims": claims,
+            "source_evidence": evidence,
+            "fact_verification": {
+                "verdict": verdict,
+                "explanation": explanation,
+                "confidence": confidence,
+                "limitations": media_res.get("limitations", [])
+            },
+            "media_analysis": media_res,
+            "provenance": prov_res,
+            "media_url": media_url
+        }
+
+    # ── Audio Forensics Workflow ──
+    if input_type == "audio":
+        media_res = AudioDetectionService.analyze_audio(media_path)
+        prov_res = ProvenanceService.inspect_provenance(media_path)
+        filename = os.path.basename(media_path or "audio")
+        media_url = f"/uploads/{filename}" if media_path else None
+        return {
+            "title": f"Audio Audit: {filename}",
+            "extracted_claims": [{
+                "claim": f"Audio authenticity of '{filename}'.",
+                "verifiable": False,
+                "keywords": ["audio"]
+            }],
+            "source_evidence": [],
+            "fact_verification": {
+                "verdict": "UNVERIFIED",
+                "explanation": (media_res.get("indicators") or [{}])[0].get("description", "Audio forensics not yet available."),
+                "confidence": None,
+                "limitations": media_res.get("limitations", [])
+            },
+            "media_analysis": media_res,
+            "provenance": prov_res,
+            "media_url": media_url
+        }
+
     # ── Document Forensics & Fact-Checking Workflow ──
     if input_type == "document":
         from services.document_detection_service import DocumentDetectionService

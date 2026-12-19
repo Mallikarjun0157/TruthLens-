@@ -335,3 +335,173 @@ Return ONLY valid JSON:
                 "harm_reason": "",
                 "external_claims": []
             }
+
+    def analyze_video_frames(self, frame_jpeg_bytes_list: list, metadata: dict) -> dict:
+        """
+        Inspects sampled video keyframes with Gemini Vision for:
+        1. Frame-level AI generation artifacts
+        2. Temporal / cross-frame deepfake inconsistencies
+        3. Suspected AI video generator model characteristics
+        """
+        if not self.client or not frame_jpeg_bytes_list:
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_model": None,
+                "frame_findings": [],
+                "temporal_findings": [],
+                "confidence": None,
+                "summary": ""
+            }
+
+        try:
+            from google.genai import types
+
+            prompt = f"""
+You are a digital video forensics analyst. Inspect these sequentially sampled keyframes from an uploaded video.
+
+CONTAINER METADATA:
+{json.dumps(metadata, default=str)[:1000]}
+
+Evaluate:
+1. Frame-level AI image detection: Do individual frames show AI-generation artifacts (warped hands/fingers, garbled text, waxy/hyper-smooth skin, impossible geometry, diffusion textures, AI watermarks)?
+2. Temporal deepfake detection: Across the sequential frames, do faces, backgrounds, lighting, or objects morph unnaturally, flicker, or show face-swap boundary mismatches?
+3. AI-generated video model analysis: Does this look like output from a generative video model (e.g., Sora, Veo, Runway, Kling, Pika, Luma, Hailuo, HeyGen, Synthesia, Stable Video Diffusion), or authentic camera/screen footage?
+
+Return ONLY valid JSON:
+{{
+  "is_ai_generated": false,
+  "is_manipulated": false,
+  "suspected_model": null,
+  "frame_findings": ["concise observation"],
+  "temporal_findings": ["concise observation"],
+  "confidence": 0.85,
+  "summary": "1-2 sentence forensic conclusion"
+}}
+"""
+            contents = [prompt]
+            for frame_bytes in frame_jpeg_bytes_list[:6]:
+                contents.append(types.Part.from_bytes(data=frame_bytes, mime_type="image/jpeg"))
+
+            response = self.client.models.generate_content(
+                model=self.MODEL_NAME,
+                contents=contents
+            )
+            data = self._parse_json_response(response.text)
+            conf = data.get("confidence")
+            if not isinstance(conf, (int, float)) or isinstance(conf, bool):
+                conf = None
+            else:
+                conf = max(0.0, min(1.0, float(conf)))
+
+            return {
+                "evaluated": True,
+                "is_ai_generated": bool(data.get("is_ai_generated", False)),
+                "is_manipulated": bool(data.get("is_manipulated", False)),
+                "suspected_model": data.get("suspected_model") or None,
+                "frame_findings": [str(x) for x in data.get("frame_findings", []) if x][:5],
+                "temporal_findings": [str(x) for x in data.get("temporal_findings", []) if x][:5],
+                "confidence": conf,
+                "summary": str(data.get("summary", ""))
+            }
+        except Exception as e:
+            print("[Gemini video frame analysis error]", e)
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_model": None,
+                "frame_findings": [],
+                "temporal_findings": [],
+                "confidence": None,
+                "summary": ""
+            }
+
+    def analyze_video_file(self, file_path: str, metadata: dict) -> dict:
+        """
+        Directly inspects an MP4 video file with Gemini multimodal vision when local
+        OpenCV/FFmpeg frame extraction is unavailable (supports files up to 20 MB).
+        """
+        if not self.client or not file_path or not os.path.exists(file_path):
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_model": None,
+                "frame_findings": [],
+                "temporal_findings": [],
+                "confidence": None,
+                "summary": ""
+            }
+
+        try:
+            if os.path.getsize(file_path) > 20 * 1024 * 1024:
+                return {
+                    "evaluated": False,
+                    "is_ai_generated": False,
+                    "is_manipulated": False,
+                    "suspected_model": None,
+                    "frame_findings": [],
+                    "temporal_findings": [],
+                    "confidence": None,
+                    "summary": ""
+                }
+
+            from google.genai import types
+            with open(file_path, "rb") as vf:
+                video_bytes = vf.read()
+
+            prompt = f"""
+You are a digital video forensics analyst. Watch this uploaded MP4 video carefully and evaluate:
+1. Frame-level AI image detection: Do frames show AI-generation artifacts (warped hands/fingers, garbled text, waxy/hyper-smooth skin, impossible geometry, diffusion textures, painterly smoothness)?
+2. Temporal deepfake detection: Across frames over time, do faces, objects, backgrounds, or lighting morph unnaturally, flicker, warp, or show face-swap boundary mismatches?
+3. AI-generated video model analysis: Does this look like output from a generative AI video model (e.g., CogVideoX, Sora, Veo, Runway, Kling, Pika, Luma, Hailuo, HeyGen, Synthesia, Stable Video Diffusion), or authentic real-world camera/screen footage?
+
+CONTAINER METADATA:
+{json.dumps(metadata, default=str)[:1000]}
+
+Return ONLY valid JSON:
+{{
+  "is_ai_generated": false,
+  "is_manipulated": false,
+  "suspected_model": null,
+  "frame_findings": ["concise observation"],
+  "temporal_findings": ["concise observation"],
+  "confidence": 0.9,
+  "summary": "1-2 sentence forensic conclusion"
+}}
+"""
+            response = self.client.models.generate_content(
+                model=self.MODEL_NAME,
+                contents=[prompt, types.Part.from_bytes(data=video_bytes, mime_type="video/mp4")]
+            )
+            data = self._parse_json_response(response.text)
+            conf = data.get("confidence")
+            if not isinstance(conf, (int, float)) or isinstance(conf, bool):
+                conf = None
+            else:
+                conf = max(0.0, min(1.0, float(conf)))
+
+            return {
+                "evaluated": True,
+                "is_ai_generated": bool(data.get("is_ai_generated", False)),
+                "is_manipulated": bool(data.get("is_manipulated", False)),
+                "suspected_model": data.get("suspected_model") or None,
+                "frame_findings": [str(x) for x in data.get("frame_findings", []) if x][:5],
+                "temporal_findings": [str(x) for x in data.get("temporal_findings", []) if x][:5],
+                "confidence": conf,
+                "summary": str(data.get("summary", ""))
+            }
+        except Exception as e:
+            print("[Gemini direct video analysis error]", e)
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_model": None,
+                "frame_findings": [],
+                "temporal_findings": [],
+                "confidence": None,
+                "summary": ""
+            }
