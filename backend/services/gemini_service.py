@@ -505,3 +505,79 @@ Return ONLY valid JSON:
                 "confidence": None,
                 "summary": ""
             }
+
+    def analyze_image_file(self, file_path: str, metadata: dict) -> dict:
+        """
+        Inspects an image file with Gemini Vision for AI-generation artifacts,
+        digital manipulation, and likely origin/generator source.
+        """
+        if not self.client or not file_path or not os.path.exists(file_path):
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_source": None,
+                "findings": [],
+                "confidence": None,
+                "summary": ""
+            }
+
+        try:
+            ext = file_path.rsplit(".", 1)[-1].lower() if "." in file_path else "jpeg"
+            mime_map = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+            mime_type = mime_map.get(ext, "image/jpeg")
+
+            from google.genai import types
+            with open(file_path, "rb") as f:
+                img_bytes = f.read()
+
+            prompt = f"""
+You are a digital image forensics analyst. Inspect this image carefully and evaluate:
+1. AI-generation detection: Does this image show indicators of generative AI (diffusion/GAN textures, hyper-real/painterly lighting, synthetic fur/skin/water droplets, impossible anatomy or reflections, Midjourney/DALL-E/Flux/Stable Diffusion style)?
+2. Digital manipulation detection: Are there signs of splicing, compositing, cloning, or heavy retouching?
+3. Likely source/origin: If AI-generated, what generator family or platform does it resemble (e.g., "Generative AI (Midjourney / Flux / Diffusion style)", "OpenAI DALL-E / ChatGPT", "Stable Diffusion")? If authentic, is it a real camera photograph, screenshot, or graphic?
+
+EXIF / CONTAINER METADATA:
+{json.dumps(metadata, default=str)[:800]}
+
+Return ONLY valid JSON:
+{{
+  "is_ai_generated": false,
+  "is_manipulated": false,
+  "suspected_source": "Real Camera Photograph",
+  "findings": ["concise forensic observation"],
+  "confidence": 0.9,
+  "summary": "1-2 sentence forensic conclusion"
+}}
+"""
+            response = self.client.models.generate_content(
+                model=self.MODEL_NAME,
+                contents=[prompt, types.Part.from_bytes(data=img_bytes, mime_type=mime_type)]
+            )
+            data = self._parse_json_response(response.text)
+            conf = data.get("confidence")
+            if not isinstance(conf, (int, float)) or isinstance(conf, bool):
+                conf = None
+            else:
+                conf = max(0.0, min(1.0, float(conf)))
+
+            return {
+                "evaluated": True,
+                "is_ai_generated": bool(data.get("is_ai_generated", False)),
+                "is_manipulated": bool(data.get("is_manipulated", False)),
+                "suspected_source": data.get("suspected_source") or None,
+                "findings": [str(x) for x in data.get("findings", []) if x][:5],
+                "confidence": conf,
+                "summary": str(data.get("summary", ""))
+            }
+        except Exception as e:
+            print("[Gemini image analysis error]", e)
+            return {
+                "evaluated": False,
+                "is_ai_generated": False,
+                "is_manipulated": False,
+                "suspected_source": None,
+                "findings": [],
+                "confidence": None,
+                "summary": ""
+            }
