@@ -28,7 +28,7 @@
       <form id="register-form">
         <div class="form-group">
           <label class="form-label" for="name">Full Name</label>
-          <input type="text" id="name" class="form-control" required placeholder="Alex Mercer">
+          <input type="text" id="name" class="form-control" required pattern="[A-Za-z ]+" title="Full name must contain only letters and spaces (no digits or special characters)." placeholder="Alex Mercer">
         </div>
         <div class="form-group">
           <label class="form-label" for="email">Email Address</label>

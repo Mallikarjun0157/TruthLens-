@@ -157,6 +157,20 @@ document.addEventListener('DOMContentLoaded', () => {
           `;
         }
 
+        const srcOrigin = ma.source_origin || {};
+        const confText = (typeof data.confidence === 'number') ? `${Math.round(data.confidence * 100)}%` : 'Inconclusive';
+        const limits = ma.limitations || [];
+        const sourceHtml = srcOrigin.source_place
+          ? `<div style="margin-bottom:10px; font-size:0.85rem; color:var(--accent-primary); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); padding:8px 12px; border-radius:6px;">
+               <strong>Source / Origin:</strong> ${escapeHtml(srcOrigin.source_place)}
+               ${srcOrigin.location && !srcOrigin.location.startsWith('Not embedded') ? ` &bull; <span>${escapeHtml(srcOrigin.location)}</span>` : ''}
+               &bull; <span>Confidence: <strong>${confText}</strong></span>
+             </div>`
+          : `<div style="margin-bottom:10px; font-size:0.82rem; color:var(--text-muted);">Confidence: <strong>${confText}</strong></div>`;
+        const limitsHtml = limits.length
+          ? `<div style="margin-bottom:10px; font-size:0.78rem; color:var(--text-muted);"><strong>Limitations:</strong> ${limits.map(l => escapeHtml(l)).join(' ')}</div>`
+          : '';
+
         const metricsHtml = isDoc
           ? `<span>Format: <strong>${escapeHtml(ma.format || 'DOC')}</strong></span>
              <span>Pages: <strong>${ma.page_count || 1}</strong></span>
@@ -186,6 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p style="font-size:0.9rem; color:var(--text-main); line-height:1.5; margin-bottom:10px;">
                   ${escapeHtml(data.explanation || 'File authenticity analyzed.')}
                 </p>
+                ${sourceHtml}
+                ${limitsHtml}
                 <div style="display:flex; gap:12px; font-size:0.8rem; color:var(--text-muted); flex-wrap:wrap;">
                   ${metricsHtml}
                 </div>

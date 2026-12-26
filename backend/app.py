@@ -66,7 +66,7 @@ def create_app(test_config=None):
     @app.get("/<page>.html")
     def frontend_page(page):
         allowed_pages = {
-            "index", "login", "register", "dashboard", "upload", "analysis", "report", "history"
+            "index", "login", "register", "forgot-password", "dashboard", "upload", "analysis", "report", "history"
         }
         if page not in allowed_pages:
             return jsonify(error="Page not found"), 404

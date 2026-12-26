@@ -15,12 +15,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // Trigger fact-verification on backend
-  try {
-    await fetch(`/api/audits/${auditId}/verify`, { method: 'POST', headers: authHeaders });
-  } catch (err) {
-    console.warn('Verify call initiated:', err);
-  }
+  // Trigger fact-verification on backend in parallel with live status polling
+  fetch(`/api/audits/${auditId}/verify`, { method: 'POST', headers: authHeaders })
+    .catch(err => console.warn('Verify call initiated:', err));
 
   // Poll status every 1.5 seconds
   let attempts = 0;

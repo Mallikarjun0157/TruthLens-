@@ -2,6 +2,12 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
   const auditId = params.get('id');
+  const token = localStorage.getItem('truthlens_token');
+  if (!token) {
+    window.location.href = `login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+    return;
+  }
+  const authHeaders = { 'Authorization': `Bearer ${token}` };
   const statusMsg = document.getElementById('status-message');
 
   if (!auditId) {
@@ -9,19 +15,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // Trigger fact-verification on backend
-  try {
-    await fetch(`/api/audits/${auditId}/verify`, { method: 'POST' });
-  } catch (err) {
-    console.warn('Verify call initiated:', err);
-  }
+  // Trigger fact-verification on backend in parallel with live status polling
+  fetch(`/api/audits/${auditId}/verify`, { method: 'POST', headers: authHeaders })
+    .catch(err => console.warn('Verify call initiated:', err));
 
   // Poll status every 1.5 seconds
   let attempts = 0;
   const interval = setInterval(async () => {
     attempts++;
     try {
-      const res = await fetch(`/api/audits/${auditId}/status`);
+      const res = await fetch(`/api/audits/${auditId}/status`, { headers: authHeaders });
       if (res.ok) {
         const data = await res.json();
         updateStages(data.stage || 'analyzing');

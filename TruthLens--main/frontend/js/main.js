@@ -1,6 +1,14 @@
 // main.js - Core frontend utilities and navigation helpers
 const API_BASE = '/api';
 
+// Require login when entering the website root / landing page
+(function enforceEntryLogin() {
+  const path = window.location.pathname;
+  if ((path === '/' || path.endsWith('/index.html')) && !localStorage.getItem('truthlens_token')) {
+    window.location.replace('login.html?msg=auth_required');
+  }
+})();
+
 function getToken() {
   return localStorage.getItem('truthlens_token');
 }

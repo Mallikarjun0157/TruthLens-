@@ -189,7 +189,9 @@ def get_status(audit_id):
     if not audit:
         return jsonify(error="Audit not found."), 404
 
-    return jsonify(status=audit.get("status", "pending"), stage="compare"), 200
+    status_val = audit.get("status", "pending")
+    stage_map = {"pending": "extract", "processing": "compare", "completed": "report"}
+    return jsonify(status=status_val, stage=stage_map.get(status_val, "compare")), 200
 
 
 @audit_bp.get("/<audit_id>/report")

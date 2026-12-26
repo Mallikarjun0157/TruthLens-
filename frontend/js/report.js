@@ -56,6 +56,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         explanationEl.textContent = audit.fact_verification?.explanation || 'Comprehensive evidence verification completed.';
       }
 
+      // Limitations
+      const limitationsEl = document.getElementById('report-limitations');
+      const factLimits = audit.fact_verification?.limitations || [];
+      if (limitationsEl && factLimits.length > 0) {
+        limitationsEl.innerHTML = `
+          <div style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.28); border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; color: var(--text-secondary);">
+            <strong style="color:#F59E0B;">Verification Limitations:</strong>
+            <ul style="margin: 6px 0 0 18px; padding: 0;">
+              ${factLimits.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      // Extracted Claims
+      const claimsListEl = document.getElementById('claims-list');
+      const claims = audit.extracted_claims || [];
+      if (claimsListEl) {
+        if (claims.length > 0) {
+          claimsListEl.innerHTML = claims.map((c, idx) => `
+            <div style="margin-bottom: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 12px 14px; border-radius: var(--radius-md);">
+              <div style="font-size: 0.92rem; color: var(--text-main); font-weight: 500;">
+                ${idx + 1}. ${escapeHtml(c.claim || '')}
+              </div>
+              ${(c.keywords && c.keywords.length) ? `<div style="margin-top: 6px; font-size: 0.78rem; color: var(--text-muted);">Keywords: ${c.keywords.map(k => escapeHtml(k)).join(', ')}</div>` : ''}
+            </div>
+          `).join('');
+        } else {
+          claimsListEl.innerHTML = `<p style="color: var(--text-muted);">No individual claims extracted.</p>`;
+        }
+      }
+
       // Evidence list
       const evidence = audit.source_evidence || [];
       if (evidenceListEl) {
@@ -98,9 +130,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           const ma = audit.media_analysis;
           const prov = audit.provenance || {};
           const isDoc = (audit.input_type === 'document' || ma.media_type === 'document');
+          const isVideo = (audit.input_type === 'video' || ma.media_type === 'video');
           const harm = ma.harmful_content || {};
           const isVerified = ma.verdict === 'VERIFIED' || ma.classification === 'No strong manipulation indicators detected';
-          const classColor = isVerified ? '#22C55E' : ((harm.detected || ma.classification?.includes('AI-generated')) ? '#EF4444' : '#F59E0B');
+          const classColor = isVerified ? '#22C55E' : ((harm.detected || ma.classification?.includes('AI-generated') || ma.verdict === 'UNVERIFIED') ? '#EF4444' : '#F59E0B');
 
           let mediaHtml = '';
 
@@ -129,13 +162,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
           mediaHtml += `<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-start;">`;
 
-          if (audit.media_url && !isDoc && (audit.input_type === 'image' || ma.media_type === 'image')) {
+          if (audit.media_url && !isDoc && !isVideo && (audit.input_type === 'image' || ma.media_type === 'image')) {
             mediaHtml += `
               <div style="flex: 0 0 220px; max-width: 260px;">
                 <img src="${escapeHtml(audit.media_url)}" alt="Audit target"
                      style="width: 100%; border-radius: 8px; border: 1px solid var(--border-color); object-fit: cover; max-height: 200px;">
                 <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 6px;">
                   ${escapeHtml(ma.filename || 'Target Image')}
+                </div>
+              </div>
+            `;
+          } else if (isVideo) {
+            mediaHtml += `
+              <div style="flex: 0 0 180px; background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.25); border-radius: 10px; padding: 18px; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 6px;">🎬</div>
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); word-break: break-word;">
+                  ${escapeHtml(ma.filename || 'Video')}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--accent-primary); margin-top: 4px;">
+                  ${ma.frames_analyzed ? `${ma.frames_analyzed} Keyframes Analyzed` : 'Container &amp; Provenance Scan'}
                 </div>
               </div>
             `;
@@ -214,6 +259,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                   Camera: <strong>${escapeHtml(cam.make || '')} ${escapeHtml(cam.model || '')}</strong>
                 </div>
                 ${cam.date_taken ? `<div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Timestamp: ${escapeHtml(cam.date_taken)}</div>` : ''}
+              </div>
+            `;
+          }
+
+          const srcOrigin = ma.source_origin || {};
+          if (srcOrigin.source_place) {
+            mediaHtml += `
+              <div style="background: rgba(56,189,248,0.05); border: 1px solid rgba(56,189,248,0.2); padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;">
+                <div style="font-size: 0.8rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 4px;">
+                  Source &amp; Origin Place
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-main);">
+                  Source: <strong>${escapeHtml(srcOrigin.source_place)}</strong>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
+                  Embedded Location: ${escapeHtml(srcOrigin.location || 'Not embedded in video container')}
+                </div>
+                ${srcOrigin.creation_time ? `<div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Recorded / Created: ${escapeHtml(srcOrigin.creation_time)}</div>` : ''}
               </div>
             `;
           }

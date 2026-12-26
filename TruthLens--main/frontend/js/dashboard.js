@@ -113,6 +113,20 @@ function initDashboardFileScanner(token) {
           `;
         }
 
+        const srcOrigin = ma.source_origin || {};
+        const confText = (typeof data.confidence === 'number') ? `${Math.round(data.confidence * 100)}%` : 'Inconclusive';
+        const limits = ma.limitations || [];
+        const sourceHtml = srcOrigin.source_place
+          ? `<div style="margin-bottom:12px; font-size:0.85rem; color:var(--accent-primary); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); padding:8px 12px; border-radius:6px;">
+               <strong>Source / Origin:</strong> ${escapeHtml(srcOrigin.source_place)}
+               ${srcOrigin.location && !srcOrigin.location.startsWith('Not embedded') ? ` &bull; <span>${escapeHtml(srcOrigin.location)}</span>` : ''}
+               &bull; <span>Confidence: <strong>${confText}</strong></span>
+             </div>`
+          : `<div style="margin-bottom:12px; font-size:0.82rem; color:var(--text-muted);">Confidence: <strong>${confText}</strong></div>`;
+        const limitsHtml = limits.length
+          ? `<div style="margin-bottom:12px; font-size:0.78rem; color:var(--text-muted);"><strong>Limitations:</strong> ${limits.map(l => escapeHtml(l)).join(' ')}</div>`
+          : '';
+
         const metricsText = ma.media_type === 'document'
           ? `Format: <strong>${escapeHtml(ma.format || 'DOC')}</strong> | Pages: <strong>${ma.page_count || 1}</strong> | Words: <strong>${ma.word_count ?? 0}</strong> | Size: <strong>${ma.file_size_kb ? ma.file_size_kb + ' KB' : 'N/A'}</strong>`
           : `Format: <strong>${escapeHtml(ma.format || 'File')}</strong> | Size: <strong>${ma.file_size_kb ? ma.file_size_kb + ' KB' : ''}</strong>`;
@@ -134,6 +148,8 @@ function initDashboardFileScanner(token) {
             <p style="font-size:0.9rem; color:var(--text-main); margin-bottom:14px; line-height:1.5;">
               ${escapeHtml(data.explanation || 'Authenticity analyzed.')}
             </p>
+            ${sourceHtml}
+            ${limitsHtml}
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
               <span style="font-size:0.8rem; color:var(--text-muted);">

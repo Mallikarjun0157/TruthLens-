@@ -1,5 +1,8 @@
 import time
-from datetime import datetime
+import hashlib
+import hmac
+import secrets
+from datetime import datetime, timedelta
 from pathlib import Path
 import json
 import uuid
@@ -176,4 +179,79 @@ class UserModel:
             if u["_id"] == user_id:
                 return {"_id": u["_id"], "name": u["name"], "email": u["email"], "role": u["role"]}
         return None
+
+    @staticmethod
+    def create_password_reset_token(db, email: str, ttl_minutes: int = 15):
+        normalized_email = email.lower().strip()
+        raw_token = secrets.token_urlsafe(24)
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        expires_at = (datetime.utcnow() + timedelta(minutes=ttl_minutes)).isoformat()
+
+        if _user_mongo_usable(db):
+            try:
+                res = db.users.update_one(
+                    {"email": normalized_email},
+                    {"$set": {
+                        "reset_token_hash": token_hash,
+                        "reset_token_expires": expires_at,
+                        "updated_at": datetime.utcnow().isoformat()
+                    }}
+                )
+                if res.matched_count > 0:
+                    return raw_token
+                return None
+            except (PyMongoError, Exception):
+                _mark_user_mongo_down()
+
+        local_users = _load_local_users()
+        if normalized_email in local_users:
+            local_users[normalized_email]["reset_token_hash"] = token_hash
+            local_users[normalized_email]["reset_token_expires"] = expires_at
+            _save_local_users(local_users)
+            return raw_token
+        return None
+
+    @staticmethod
+    def reset_password_with_token(db, email: str, token: str, new_password: str):
+        normalized_email = email.lower().strip()
+        if not token or not new_password or len(new_password) < 8:
+            return False, "Valid reset token and a password of at least 8 characters are required."
+
+        token_hash = hashlib.sha256(token.strip().encode("utf-8")).hexdigest()
+        now_iso = datetime.utcnow().isoformat()
+        new_pw_hash = generate_password_hash(new_password)
+
+        if _user_mongo_usable(db):
+            try:
+                user = db.users.find_one({"email": normalized_email})
+                if not user:
+                    return False, "Invalid or expired reset token."
+                stored_hash = user.get("reset_token_hash") or ""
+                expires_at = user.get("reset_token_expires") or ""
+                if not stored_hash or not hmac.compare_digest(stored_hash, token_hash) or expires_at < now_iso:
+                    return False, "Invalid or expired reset token."
+                db.users.update_one(
+                    {"_id": user["_id"]},
+                    {
+                        "$set": {"password_hash": new_pw_hash, "updated_at": now_iso},
+                        "$unset": {"reset_token_hash": "", "reset_token_expires": ""}
+                    }
+                )
+                return True, None
+            except (PyMongoError, Exception):
+                _mark_user_mongo_down()
+
+        local_users = _load_local_users()
+        u = local_users.get(normalized_email)
+        if not u:
+            return False, "Invalid or expired reset token."
+        stored_hash = u.get("reset_token_hash") or ""
+        expires_at = u.get("reset_token_expires") or ""
+        if not stored_hash or not hmac.compare_digest(stored_hash, token_hash) or expires_at < now_iso:
+            return False, "Invalid or expired reset token."
+        u["password_hash"] = new_pw_hash
+        u.pop("reset_token_hash", None)
+        u.pop("reset_token_expires", None)
+        _save_local_users(local_users)
+        return True, None
 

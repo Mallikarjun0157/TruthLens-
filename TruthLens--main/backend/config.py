@@ -41,5 +41,7 @@ class Config:
         if cls.ENV == "production":
             if cls.SECRET_KEY.startswith("dev-only") or cls.JWT_SECRET_KEY.startswith("dev-only"):
                 raise RuntimeError("Set strong SECRET_KEY and JWT_SECRET_KEY values in production.")
+            if not cls.MONGODB_URI or "localhost" in cls.MONGODB_URI or "127.0.0.1" in cls.MONGODB_URI:
+                raise RuntimeError("Set a production MONGODB_URI connection string in environment variables.")
             if cls.DEBUG:
                 raise RuntimeError("DEBUG must be disabled in production.")
